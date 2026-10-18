@@ -1,0 +1,10 @@
+# Teams are defined in BLUEPRINT.md section 5.3.
+*                         @zarishhealth/maintainers
+/containers/              @zarishhealth/maintainers @zarishhealth/release
+/images/                  @zarishhealth/maintainers @zarishhealth/release
+/provisioning/            @zarishhealth/maintainers @zarishhealth/release
+/infra/                   @zarishhealth/maintainers @zarishhealth/release
+/backup/                  @zarishhealth/maintainers @zarishhealth/security
+/monitoring/              @zarishhealth/maintainers @zarishhealth/release
+/policies/                @zarishhealth/maintainers @zarishhealth/security
+/scripts/                 @zarishhealth/maintainers @zarishhealth/release

@@ -1,0 +1,8 @@
+*.log
+.env
+.env.*
+# A real site configuration is never committed; only *.example files are.
+site.toml
+*.pem
+*.key
+.DS_Store

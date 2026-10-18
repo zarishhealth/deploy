@@ -1,0 +1,59 @@
+# zarish-server: the ZarishHealth API, built from the `core` repository and shipped
+# in a minimal runtime image.
+#
+# The build context is a checkout of `core` (task R-01), not of this repository:
+#
+#   docker build -f containers/zarish-server/Dockerfile -t zarish-server:dev /path/to/core
+#
+# Rules that apply to this file:
+#
+#   - Base images are pinned by digest. A tag can move; a digest cannot. Update a
+#     digest deliberately, in its own commit, after reading the release notes
+#     (`zarishhealth-dependency-management`).
+#   - No secrets, no tokens and no real hostnames. Configuration arrives at run time
+#     as environment variables and mounted files; a vault credential is injected by
+#     the deploy task, never baked in.
+#   - No Java and nothing JVM-based is installed here, ever (rule 14).
+
+# --- build ---------------------------------------------------------------------
+# rust 1.99-slim-bookworm, pinned 2026-10-19.
+FROM rust:1.99-slim-bookworm@sha256:a24e292b4af7bdee351a31d3a6379972a5652f0ea22a1b6d6883324ac4f5097c AS build
+
+WORKDIR /build
+
+# The manifest set and the lockfile first, so the dependency layer is cached and
+# only the workspace crates are rebuilt when the source changes.
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY crates ./crates
+# SQLx needs the migrations to embed them, and `.sqlx/` to compile offline.
+COPY migrations ./migrations
+COPY .sqlx ./.sqlx
+
+RUN cargo build --locked --release --package zarish-server
+
+# --- runtime -------------------------------------------------------------------
+# debian bookworm-slim, pinned 2026-10-19.
+FROM debian:bookworm-slim@sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587 AS runtime
+
+LABEL org.opencontainers.image.title="zarish-server" \
+      org.opencontainers.image.description="The ZarishHealth HTTP API: /fhir, /api/v1, the MCP host and the well-known metadata" \
+      org.opencontainers.image.source="https://github.com/zarishhealth/core" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+# `ca-certificates` is needed for outbound TLS; nothing else is installed, and the
+# package lists are removed in the same layer.
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /build/target/release/zarish-server /usr/local/bin/zarish-server
+
+# Unprivileged, and never root. The uid is fixed so a mounted volume keeps its owner
+# across image rebuilds.
+RUN groupadd --system --gid 10001 zarish \
+    && useradd --system --uid 10001 --gid 10001 --no-create-home zarish
+USER 10001:10001
+
+EXPOSE 8080
+
+ENTRYPOINT ["/usr/local/bin/zarish-server"]
