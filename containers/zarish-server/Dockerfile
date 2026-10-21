@@ -42,6 +42,13 @@ LABEL org.opencontainers.image.title="zarish-server" \
 
 # `ca-certificates` is needed for outbound TLS; nothing else is installed, and the
 # package lists are removed in the same layer.
+#
+# DL3008 asks for a pinned version. It is suppressed here on purpose: the base image
+# is pinned by digest, but `apt-get update` still reads the live Debian archive, so an
+# exact version would break the build as soon as Debian supersedes it — and this is
+# the trust store, which must take security updates rather than be frozen. Reproducibility
+# comes from the digest; freshness of the trust store comes from here.
+# hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install --no-install-recommends --yes ca-certificates \
     && rm -rf /var/lib/apt/lists/*
