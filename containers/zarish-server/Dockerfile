@@ -33,7 +33,7 @@ RUN cargo build --locked --release --package zarish-server
 
 # --- runtime -------------------------------------------------------------------
 # debian bookworm-slim, pinned 2026-10-19.
-FROM debian:bookworm-slim@sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587 AS runtime
+FROM debian:bookworm-slim@sha256:7ff6ba31527b9e336162fa061746c366c4b2032f4d2cff2078bea43f78efe3f8 AS runtime
 
 LABEL org.opencontainers.image.title="zarish-server" \
       org.opencontainers.image.description="The ZarishHealth HTTP API: /fhir, /api/v1, the MCP host and the well-known metadata" \
