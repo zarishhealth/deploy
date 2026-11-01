@@ -8,7 +8,7 @@ is secret**. `CATALOGUE.md` §3.10 has the layout.
 | `containers/zarish-server/Dockerfile` | The API image, built from the `core` repository | ready; image build not run |
 | `images/field-pi/` | The Raspberry Pi image for a camp site | placeholder |
 | `provisioning/ansible/` | Bare-metal and field-laptop setup | placeholder |
-| `infra/opentofu/` | The central tier | only after the hosting decision |
+| `infra/opentofu/` | The central tier | only after a central-tier decision; `D-01`/ADR 0002 names the runtime API origin, not the central tier |
 | `backup/` | Client-side encrypted backup and restore | placeholder; waits on `D-10` |
 | `monitoring/prometheus/`, `monitoring/grafana/` | Metrics and dashboards | placeholder |
 | `policies/` | OPA rules | Phase 2 |
@@ -48,8 +48,14 @@ runs `shellcheck` over every `*.sh` in the repository and `hadolint` over every
 - **No secrets, ever.** No token, no password, no key, no `.env` with real values, no
   Cloudflare tunnel token. Only `*.example` files with placeholders are committed, and
   the examples are obviously fake.
-- **No real hostnames.** Use a placeholder in an example; the real value is set at the
-  site. The API host stays `{API_ORIGIN}` until decision `D-01` names it.
+- **The runtime API origin is `https://api.zarish.org`** (ADR 0002, `docs`). Everything
+  else stays a placeholder: no other real hostname, and Cloudflare files are
+  `*.example` only. The origin is configuration, not a path — `/api/v1` and `/fhir` do
+  not change with it.
+- **Stage 1 is synthetic data only.** The prototype runtime carries no personal or
+  patient data. Real data waits for `D-10`, `SEC-04` and `SEC-05`, and for a container
+  platform chosen after a written review of contractual coverage, residency, audit and
+  backup. A free tier is not evidence of durability, security or compliance.
 - The container registry host is not decided here either: it is a placeholder in the
   build command and a setting in the deployment.
 - Cloudflare and DNS work is the maintainer's; nothing in this repository logs in to

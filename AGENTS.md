@@ -20,8 +20,9 @@ and a `core` checkout. Say so in a report rather than claiming it passed.
   is compromised. No token, no password, no key, no Cloudflare tunnel token, no
   `site.toml` with real values. A secret found in a file or a commit is a **stop
   condition**: report the file and line (never the value) and wait.
-- **No real hostnames.** `{API_ORIGIN}` until `D-01`; Cloudflare files are
-  `*.example` only.
+- **No real hostnames except the decided runtime API origin.** That origin is
+  `https://api.zarish.org` (`D-01`, ADR 0002 in `docs`); everything else stays a
+  placeholder and Cloudflare files are `*.example` only.
 - **Base images are pinned by digest.** Never replace a digest with a moving tag for
   convenience.
 - The image must not contain a JVM. Do not add a build step that installs one
